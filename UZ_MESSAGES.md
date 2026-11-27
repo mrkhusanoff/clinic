@@ -1,6 +1,6 @@
 # ClinicBook: English -> Uzbek (Latin script)
 
-The app shows Uzbek only. Use these exact texts when the Notion acceptance criteria and designs quote the app.
+The app shows Uzbek only. Use these exact texts when the acceptance criteria and designs quote the app.
 Internal codes stay English on purpose (API values, CSS classes, role rules): statuses `Booked`, `Completed`,
 `Cancelled`, `No-show` and roles `Admin`, `Receptionist`, `Doctor`. Only their display labels are Uzbek (tables below).
 Apostrophe letters use the modifier letter ʻ (U+02BB): oʻ, gʻ.

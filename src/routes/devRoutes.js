@@ -10,7 +10,7 @@ export const clockView = (clock) => {
   return { now: `${toDateStr(now)}T${toTimeStr(now)}`, today: toDateStr(now), time: toTimeStr(now) };
 };
 
-/** Training helpers: move the clock, reset the data, read the fake email outbox, check the storage. */
+/** Training helpers: move the clock, reset the data, read the fake email outbox, show the storage status (always memory). */
 export function devRoutes() {
   const router = Router();
   router.get('/api/dev/clock', wrap((req, res) => res.json(clockView(req.app.locals.clock))));
@@ -30,7 +30,8 @@ export function devRoutes() {
     req.app.locals.reset();
     res.json({ ok: true });
   }));
-  router.get('/api/dev/storage', wrap((req, res) => res.json(req.app.locals.storage.status())));
+  // Kept so existing API tools keep working. Data is always in memory now.
+  router.get('/api/dev/storage', wrap((_req, res) => res.json({ mode: 'memory', pending: 0, lastError: null, lastSyncAt: null })));
   router.get('/api/dev/outbox', wrap((req, res) => res.json(req.app.locals.services.repos.outbox.list())));
   router.get('/dev/outbox', wrap((req, res) => {
     const items = req.app.locals.services.repos.outbox.list();

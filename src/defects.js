@@ -1,6 +1,6 @@
 /**
- * The 36 seeded defects of ClinicBook. The id is used in code and tests, the title is the row title
- * in the Notion "Seeded Defects (Facilitator Answer Key)" database. Mode "off" is the reference
+ * The 36 seeded defects of ClinicBook. The id is used in code and tests, the title is the facilitator
+ * answer-key title (see the defect table in README.md). Mode "off" is the reference
  * build that satisfies every acceptance criterion.
  */
 export const DEFECT_TITLES = Object.freeze({

@@ -1,21 +1,22 @@
 # ClinicBook (QA Simulation Lab build)
 
-Runnable web app for the **ClinicBook** project of the Notion QA Simulation Lab: a patient booking portal and a clinic back office.
-It is built from the Notion acceptance criteria and designs, and it contains **36 deliberately seeded defects** (the facilitator answer key is in the Notion "Seeded Defects (Facilitator Answer Key)" database). **Do not show this README or the defect table to trainees.**
+Runnable web app for the **ClinicBook** project of the QA Simulation Lab: a patient booking portal and a clinic back office.
+It contains **36 deliberately seeded defects** (the facilitator answer key is the defect table below). **Do not show this README or the defect table to trainees.**
 
 ## Run
 
 ```bash
 cd qa-lab-apps/clinicbook
 npm install
-TRAINING_PASSWORD=<choose-a-value> npm start      # http://localhost:3202
+npm start      # http://localhost:3202
 ```
 
-The facilitator must set `TRAINING_PASSWORD`: it is the shared password of all test accounts. The server refuses to start without it and the code has no fallback. `.env.example` suggests the local training value `123`: copy it to `.env.local` as is, or put your own value there. Never use it on a shared or public deployment.
+No setup, tokens or accounts are needed. Every seeded account (staff and seed patients) signs in with the password `123`.
+This is a local training value: never expose ClinicBook on a shared or public network. Set `TRAINING_PASSWORD` to use another one.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `TRAINING_PASSWORD` | none, required | Password of every test account |
+| `TRAINING_PASSWORD` | `123` | Password of every seeded account (optional override) |
 | `PORT` | 3202 | HTTP port |
 | `SEEDED_DEFECTS` | `on` | `off` starts the reference build that meets every acceptance criterion (for the facilitator) |
 | `FIXED_NOW` | `2026-11-19T13:10:00` | Fixed clinic clock (UTC+5 wall time). `off` uses the real time |
@@ -32,7 +33,7 @@ Tests: `npm test`. Quality gate: `npm run check` (tests plus 80% line coverage).
 | amina.patient@example.com | Patient "Patient, Amina" | patient portal |
 | bilal.hassan@example.com, carlos.vega@example.com ... | Other seeded patients | patient portal |
 
-All use `TRAINING_PASSWORD`. Patients can also register at /register.
+All use the password `123` (or `TRAINING_PASSWORD` if set). Patients can also register at /register.
 
 **One sign-in page.** `/login` has a role selector (Bemor / Administrator / Qabulxona xodimi / Shifokor). Patient posts to `/api/patient/login` (with lockout), the three staff roles to `/api/staff/login` with the selected `role`; the server rejects a role that is not the account's own with the generic "Email yoki parol notoʻgʻri" (checked after the password, so it reveals nothing). A request without `role` (API tools, Postman) is not role-checked. `/admin/login`, `/reception/login` and `/doctor/login` are aliases of the same page that only preselect the role; `/login?role=Doctor` does the same, and `/login?next=/path` returns a patient to a same-site path after sign-in (other values are ignored).
 
@@ -61,7 +62,7 @@ All use `TRAINING_PASSWORD`. Patients can also register at /register.
 
 ## Defect table (facilitator only)
 
-| Id | Notion defect title | File |
+| Id | Defect title | File |
 |---|---|---|
 | `CB_DOCTOR_SEARCH_CASE_SENSITIVE` | Doctor name search is case-sensitive | `src/domain/doctorQuery.js` |
 | `CB_EXPERIENCE_SORT_ASCENDING` | Experience sort is ascending | `src/domain/doctorQuery.js` |
@@ -111,24 +112,10 @@ Each defect is one commented `if (defects.ID)` branch next to the correct code. 
 - Data is in memory; restart or reset to start over.
 
 
-## Storage in Notion
+## Storage
 
-Data is stored in Notion (page "App Data (written by FreshCart and ClinicBook)", databases `CB Doctors`, `CB Schedules`,
-`CB Appointments`, `CB Patients`, `CB Staff`, `CB Emails`). Memory is a write-through cache: the app loads the rows at
-start and writes every change back through a slow queue (Notion allows about 3 requests per second).
-
-1. Create an internal integration at https://www.notion.so/profile/integrations and share the page
-   "App Data (written by FreshCart and ClinicBook)" with it.
-2. Copy `.env.example` to `.env.local` and put the token in `NOTION_TOKEN` yourself (never commit it, never paste it in chat).
-   Also set `TRAINING_PASSWORD`.
-3. `npm run notion:verify` writes, reads back and archives one temporary row: prints OK when token and databases work.
-4. `npm run notion:seed` fills the databases (safe to repeat: matching rows are skipped, changed rows are restored).
-5. `npm start` starts the app on the Notion data. `GET /api/dev/storage` shows the mode, pending writes and the last error.
-   `POST /api/dev/reset` restores the seed in memory at once and in Notion after the queue drains.
-
-Storage is **memory by default**, even when `NOTION_TOKEN` is set: the data is lost on restart. Notion is used only with `STORAGE=notion` (needs `NOTION_TOKEN` and a seeded workspace). If a token is set but `STORAGE` is not, one note is printed so it is not silently unused.
-Never written to Notion: sessions, login attempts, staff password hashes, and the hash of the shared training password
-(seed patients get it back from `TRAINING_PASSWORD` when the app loads). Patients who register with their own password
-have their salted hash stored; do not enter real personal data into this training app.
+All data is kept in memory. Nothing is read from or written to any external service, and no credentials are needed.
+Restart the app or call `POST /api/dev/reset` to get the seed data back. `GET /api/dev/storage` always answers `memory`
+(kept so existing Postman requests keep working).
 
 Postman collection: `../postman/ClinicBook.postman_collection.json`.

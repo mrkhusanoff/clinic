@@ -1,9 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClock } from '../src/clock.js';
-import { loadConfig } from '../src/config.js';
+import { DEFAULT_TRAINING_PASSWORD, loadConfig } from '../src/config.js';
 import { DEFECT_IDS, DEFECT_TITLES, createDefects, defectsFromEnv, onlyDefects } from '../src/defects.js';
-import { ConfigError } from '../src/domain/errors.js';
 import { hashPassword, verifyPassword } from '../src/domain/password.js';
 
 describe('defects', () => {
@@ -54,9 +53,13 @@ describe('clock', () => {
 });
 
 describe('config', () => {
-  it('refuses to start without TRAINING_PASSWORD', () => {
-    assert.throws(() => loadConfig({}), ConfigError);
-    assert.throws(() => loadConfig({}), /TRAINING_PASSWORD/);
+  it('defaults the shared password to 123 when TRAINING_PASSWORD is not set', () => {
+    assert.equal(DEFAULT_TRAINING_PASSWORD, '123');
+    assert.equal(loadConfig({}).trainingPassword, '123');
+    assert.equal(loadConfig({ TRAINING_PASSWORD: '' }).trainingPassword, '123');
+  });
+  it('lets TRAINING_PASSWORD override the default', () => {
+    assert.equal(loadConfig({ TRAINING_PASSWORD: 'other' }).trainingPassword, 'other');
   });
   it('uses defaults', () => {
     const config = loadConfig({ TRAINING_PASSWORD: 'x' });

@@ -1,9 +1,6 @@
-import { NOOP_SINK } from '../storage/sink.js';
-
 /**
  * In-memory repositories. Each class is small and has one job, so services depend on narrow contracts.
- * Writes are also announced to a sink (sink.upsert(collection, entity)); the sink persists them to Notion,
- * or does nothing in memory mode.
+ * Data lives in memory only; restart or POST /api/dev/reset restores the seed.
  */
 export class DoctorRepository {
   constructor(doctors) {
@@ -18,16 +15,14 @@ export class DoctorRepository {
 }
 
 export class ScheduleRepository {
-  constructor(schedules, sink = NOOP_SINK) {
+  constructor(schedules) {
     this.schedules = schedules;
-    this.sink = sink;
   }
   get(doctorId) {
     return this.schedules[doctorId] ?? null;
   }
   set(doctorId, schedule) {
     this.schedules[doctorId] = schedule;
-    this.sink.upsert('schedules', { doctorId, schedule });
   }
 }
 
@@ -42,10 +37,9 @@ export function nextReferenceNumber(appointments, first) {
 }
 
 export class AppointmentRepository {
-  constructor(appointments, firstReference, sink = NOOP_SINK) {
+  constructor(appointments, firstReference) {
     this.appointments = appointments;
     this.nextNumber = nextReferenceNumber(appointments, firstReference);
-    this.sink = sink;
   }
   list() {
     return this.appointments;
@@ -55,12 +49,10 @@ export class AppointmentRepository {
   }
   add(appointment) {
     this.appointments.push(appointment);
-    this.sink.upsert('appointments', appointment);
     return appointment;
   }
-  /** Services change appointments in place (status, date, time); call this afterwards to persist the change. */
+  /** Services change appointments in place (status, date, time); save returns the entity for call-site symmetry. */
   save(appointment) {
-    this.sink.upsert('appointments', appointment);
     return appointment;
   }
   /** References of new bookings: CB-304517, CB-304520, ... (step 3) so they never collide with seed data. */
@@ -72,9 +64,8 @@ export class AppointmentRepository {
 }
 
 export class PatientRepository {
-  constructor(patients, sink = NOOP_SINK) {
+  constructor(patients) {
     this.patients = patients;
-    this.sink = sink;
   }
   list() {
     return this.patients;
@@ -91,7 +82,6 @@ export class PatientRepository {
   add(patient) {
     const created = { ...patient, id: `patient-${this.patients.length + 1}` };
     this.patients.push(created);
-    this.sink.upsert('patients', created);
     return created;
   }
 }
@@ -144,13 +134,11 @@ export class LoginAttemptRepository {
 }
 
 export class OutboxRepository {
-  constructor(messages = [], sink = NOOP_SINK) {
+  constructor(messages = []) {
     this.messages = [...messages];
-    this.sink = sink;
   }
   add(message) {
     this.messages.push(message);
-    this.sink.upsert('emails', { n: this.messages.length, ...message });
     return message;
   }
   list() {
@@ -158,16 +146,16 @@ export class OutboxRepository {
   }
 }
 
-export function createRepositories(seed, generateToken, sink = NOOP_SINK) {
+export function createRepositories(seed, generateToken) {
   return {
     doctors: new DoctorRepository(seed.doctors),
-    schedules: new ScheduleRepository(seed.schedules, sink),
-    appointments: new AppointmentRepository(seed.appointments, seed.firstNewReference, sink),
-    patients: new PatientRepository(seed.patients, sink),
+    schedules: new ScheduleRepository(seed.schedules),
+    appointments: new AppointmentRepository(seed.appointments, seed.firstNewReference),
+    patients: new PatientRepository(seed.patients),
     staff: new StaffRepository(seed.staff),
     patientSessions: new SessionRepository(generateToken),
     staffSessions: new SessionRepository(generateToken),
     attempts: new LoginAttemptRepository(),
-    outbox: new OutboxRepository(seed.outbox ?? [], sink),
+    outbox: new OutboxRepository(seed.outbox ?? []),
   };
 }

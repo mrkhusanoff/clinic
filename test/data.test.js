@@ -5,7 +5,7 @@ import { createRepositories } from '../src/data/repositories.js';
 
 const seed = () => createSeed({ passwordHash: 'hash' });
 
-describe('seed data (matches the Notion test data)', () => {
+describe('seed data (matches the acceptance-criteria test data)', () => {
   it('has 12 doctors, 8 specialties and the experience years of the walkthroughs', () => {
     const { doctors } = seed();
     assert.equal(doctors.length, 12);

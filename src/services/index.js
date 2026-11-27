@@ -15,10 +15,9 @@ import { SlotService } from './SlotService.js';
 import { StaffAuthService } from './StaffAuthService.js';
 
 /** Composition root for services: wires repositories, clock and defect flags into every service. */
-export function buildServices({ clock, defects, trainingPassword, generateToken = randomUUID, initialData = null, sink }) {
-  // initialData comes from the stored rows (Notion); without it the fixed seed is used.
-  const seed = initialData ?? createSeed({ passwordHash: hashPassword(trainingPassword) });
-  const repos = createRepositories(seed, generateToken, sink);
+export function buildServices({ clock, defects, trainingPassword, generateToken = randomUUID }) {
+  const seed = createSeed({ passwordHash: hashPassword(trainingPassword) });
+  const repos = createRepositories(seed, generateToken);
   const shared = { ...repos, clock, defects };
   const slots = new SlotService(shared);
   const auth = { hash: hashPassword, verify: verifyPassword };

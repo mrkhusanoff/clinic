@@ -17,9 +17,9 @@ export const RECEPTION = { id: 'staff-2', role: 'Receptionist', doctorId: null }
 export const DR_RAO = { id: 'staff-3', role: 'Doctor', doctorId: 'doctor-1' };
 
 /** Runs the real Express app on an ephemeral port and gives a fetch with its own cookie jar. */
-export async function startApp(defects = createDefects('off'), now = '2026-11-19T13:10:00', storage = undefined) {
+export async function startApp(defects = createDefects('off'), now = '2026-11-19T13:10:00', trainingPassword = TEST_PASSWORD) {
   const clock = createClock({ fixedNow: now });
-  const app = createApp({ defects, clock, trainingPassword: TEST_PASSWORD, ...(storage ? { storage } : {}) });
+  const app = createApp({ defects, clock, trainingPassword });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });

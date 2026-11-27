@@ -1,4 +1,4 @@
-/** User-facing texts (Uzbek, Latin script), one place for every message the Notion designs quote. */
+/** User-facing texts (Uzbek, Latin script), one place for every message the acceptance criteria quote. */
 export const MSG = Object.freeze({
   INVALID_LOGIN: 'Email yoki parol notoʻgʻri',
   EMAIL_NOT_FOUND: 'Bunday email topilmadi',

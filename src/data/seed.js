@@ -15,7 +15,7 @@ export const SPECIALTIES = Object.freeze([
   'Umumiy amaliyot',
 ]);
 
-// Experience in years: 2,3,6,6,9,9,11,12,14,15,18,22 as the Notion test data says.
+// Experience in years: 2,3,6,6,9,9,11,12,14,15,18,22 as the acceptance-criteria test data says.
 const DOCTORS = [
   ['doctor-1', 'Dr. A. Rao', 'Kardiologiya', 14],
   ['doctor-2', 'Dr. L. Kim', 'Dermatologiya', 6],

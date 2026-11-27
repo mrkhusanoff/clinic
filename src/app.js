@@ -2,8 +2,6 @@ import express from 'express';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildServices } from './services/index.js';
-import { snapshotFromSeed } from './storage/collections.js';
-import { createMemoryStorage } from './storage/createStorage.js';
 import { devRoutes, clockView } from './routes/devRoutes.js';
 import { errorHandler } from './routes/http.js';
 import { patientRoutes } from './routes/patientRoutes.js';
@@ -14,23 +12,18 @@ const PAGES = ['/', '/doctors', '/doctors/:id', '/register', '/login', '/book/co
 const PROTECTED_API = /^\/api\/(staff|dashboard|schedules|admin|patients|reports)(\/|$)/;
 
 /**
- * Builds the Express app from injected config: { defects, clock, trainingPassword, storage }.
- * Services live in app.locals so the reset route can swap in fresh data. `storage` says where data is
- * persisted (Notion or memory) and may hold initialData loaded from there.
+ * Builds the Express app from injected config: { defects, clock, trainingPassword }.
+ * Services live in app.locals so the reset route can swap in fresh data. All data is kept in memory.
  */
-export function createApp({ defects, clock, trainingPassword, storage = createMemoryStorage() }) {
+export function createApp({ defects, clock, trainingPassword }) {
   const app = express();
   app.disable('x-powered-by');
   app.locals.defects = defects;
   app.locals.clock = clock;
-  app.locals.storage = storage;
-  const sink = storage.sink;
-  app.locals.services = buildServices({ clock, defects, trainingPassword, initialData: storage.initialData, sink });
-  /** Back to the fixed seed in memory at once; the stored rows are brought in line in the background. */
+  app.locals.services = buildServices({ clock, defects, trainingPassword });
+  /** Back to the fixed seed. Sessions, login attempts and the outbox are rebuilt too. */
   app.locals.reset = () => {
-    const services = buildServices({ clock, defects, trainingPassword, sink });
-    app.locals.services = services;
-    sink.replaceAll(snapshotFromSeed(services.seedData));
+    app.locals.services = buildServices({ clock, defects, trainingPassword });
   };
 
   app.use(express.json({ limit: '100kb' }));
