@@ -5,9 +5,10 @@ import { alertBox, esc, fieldError } from './common.js';
 
 export function renderAdminShell({ user, menu, path, content }) {
   const links = menu.map((m) => `<a href="${m.href}" class="${path.startsWith(m.href.replace(/\/doctor-1$/, '')) ? 'active' : ''}">${esc(m.label)}</a>`).join('');
-  return `<header class="admin"><a class="brand" href="/admin">ClinicBook</a><span>${esc(user.name)} (${esc(roleLabel(user.role))})</span>
-    <button class="secondary" data-action="staff-logout">Chiqish</button></header>
-    <div class="admin-layout"><aside>${links}</aside><section class="content">${content}</section></div>`;
+  return `<header class="admin"><a class="brand" href="/admin"><span class="brand-mark" aria-hidden="true">CB</span>ClinicBook</a>
+    <div class="user-box"><span class="user-name">${esc(user.name)} (${esc(roleLabel(user.role))})</span>
+    <button class="secondary" data-action="staff-logout">Chiqish</button></div></header>
+    <div class="admin-layout"><aside class="sidebar"><div class="sidebar-title">Menyu</div>${links}</aside><section class="content">${content}</section></div>`;
 }
 
 export function renderForbidden(startHref) {
@@ -15,11 +16,11 @@ export function renderForbidden(startHref) {
 }
 
 export function renderDashboard(stats) {
-  return `<h1>Boshqaruv paneli</h1><div class="grid">
-    <div class="card"><h2>${stats.appointmentsToday}</h2>Bugungi qabullar</div>
-    <div class="card"><h2>${stats.upcomingAppointments}</h2>Kelgusi qabullar</div>
-    <div class="card"><h2>${stats.doctors}</h2>Shifokorlar</div>
-    <div class="card"><h2>${stats.patients}</h2>Bemorlar</div></div>`;
+  return `<div class="page-head"><h1>Boshqaruv paneli</h1></div><div class="stat-grid">
+    <div class="card stat-card"><span class="stat-value">${stats.appointmentsToday}</span><span class="stat-label">Bugungi qabullar</span></div>
+    <div class="card stat-card"><span class="stat-value">${stats.upcomingAppointments}</span><span class="stat-label">Kelgusi qabullar</span></div>
+    <div class="card stat-card"><span class="stat-value">${stats.doctors}</span><span class="stat-label">Shifokorlar</span></div>
+    <div class="card stat-card"><span class="stat-value">${stats.patients}</span><span class="stat-label">Bemorlar</span></div></div>`;
 }
 
 const COLUMNS = [['reference', 'Raqam'], ['patient', 'Bemor'], ['doctor', 'Shifokor'], ['date', 'Sana'], ['time', 'Vaqt'], ['status', 'Holat']];
@@ -32,16 +33,17 @@ export function renderAppointmentsPage({ filters, doctors, result }) {
   const rows = result.rows
     .map((r) => `<tr><td>${esc(r.reference)}</td><td><a href="/admin/patients/${esc(r.patientId)}">${esc(r.patient)}</a></td><td>${esc(r.doctor)}</td><td>${esc(r.dateText)}</td><td>${esc(r.time)}</td><td><span class="chip ${esc(r.status)}">${esc(statusLabel(r.status))}</span></td></tr>`)
     .join('');
-  return `<h1>Qabullar</h1><div class="filters">
+  return `<div class="page-head"><h1>Qabullar</h1></div><div class="card filter-bar">
     <label>Sanadan<input id="from" type="date" value="${esc(filters.from)}" /></label>
     <label>Sanagacha<input id="to" type="date" value="${esc(filters.to)}" /></label>
     <label>Shifokor<select id="doctorId">${doctorOptions}</select></label>
     <label>Holat<select id="status">${statusOptions}</select></label></div>
-    <table><thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="6">${MSG.NO_APPOINTMENTS}</td></tr>`}</tbody></table>
-    <div class="row"><span id="counter">${esc(result.counter)}</span>
+    <div class="card table-card"><table><thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="6">${MSG.NO_APPOINTMENTS}</td></tr>`}</tbody></table>
+    <div class="pager"><span id="counter" class="note">${esc(result.counter)}</span>
+      <div class="pager-controls">
       <button class="secondary" data-action="prev" ${result.page <= 1 ? 'disabled' : ''}>Oldingi</button>
       <span>Sahifa ${result.page} / ${result.lastPage}</span>
-      <button class="secondary" data-action="next" ${result.page >= result.lastPage ? 'disabled' : ''}>Keyingi</button></div>`;
+      <button class="secondary" data-action="next" ${result.page >= result.lastPage ? 'disabled' : ''}>Keyingi</button></div></div></div>`;
 }
 
 const DAY_NAMES = DAY_LABEL;
@@ -63,27 +65,27 @@ export function renderSchedulePage({ data, errors = {}, conflicts = null, notice
     ? `<div class="alert" role="alert"><strong>${MSG.SCHEDULE_CONFLICT}:</strong><ul>${conflicts.map((c) => `<li>${esc(c.reference)}, ${esc(c.patient)}, ${esc(c.date)} ${esc(c.time)}</li>`).join('')}</ul>
       <button data-action="confirm-save">Baribir saqlash</button></div>`
     : '';
-  return `<h1>Jadval: ${esc(data.doctor.name)}</h1>${alertBox(error)}${warning}${notice ? `<div class="toast" role="status">${esc(notice)}</div>` : ''}
-    <div class="filters">${picker}<label>Qabul davomiyligi<select id="slot-length">${lengths}</select></label></div>
-    <table><thead><tr><th>Kun</th><th>Dam olish kuni</th><th>Boshlanishi</th><th>Tugashi</th></tr></thead><tbody>${rows}</tbody></table>
-    <p><button data-action="save-schedule">Jadvalni saqlash</button></p>
+  return `<div class="page-head"><h1>Jadval: ${esc(data.doctor.name)}</h1></div>${alertBox(error)}${warning}${notice ? `<div class="toast" role="status">${esc(notice)}</div>` : ''}
+    <div class="card filter-bar">${picker}<label>Qabul davomiyligi<select id="slot-length">${lengths}</select></label></div>
+    <div class="card table-card"><table><thead><tr><th>Kun</th><th>Dam olish kuni</th><th>Boshlanishi</th><th>Tugashi</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="form-actions"><button data-action="save-schedule">Jadvalni saqlash</button></div>
     <h2>Kelgusi band qilingan qabullar</h2>
-    <table><tbody>${data.appointments.map((a) => `<tr><td>${esc(a.reference)}</td><td>${esc(a.patientName)}</td><td>${esc(a.dateText)}</td><td>${esc(a.time)}</td></tr>`).join('') || '<tr><td>Yoʻq</td></tr>'}</tbody></table>`;
+    <div class="card table-card"><table><tbody>${data.appointments.map((a) => `<tr><td>${esc(a.reference)}</td><td>${esc(a.patientName)}</td><td>${esc(a.dateText)}</td><td>${esc(a.time)}</td></tr>`).join('') || '<tr><td>Yoʻq</td></tr>'}</tbody></table></div>`;
 }
 
 export function renderPatientRecord(record) {
   const rows = record.visits.map((v) => `<tr><td>${esc(v.date)}</td><td>${esc(v.doctor)}</td><td><span class="chip ${esc(v.status)}">${esc(statusLabel(v.status))}</span></td></tr>`).join('');
-  return `<h1>Bemor: ${esc(record.fullName)}</h1><div class="card">
+  return `<div class="page-head"><h1>Bemor: ${esc(record.fullName)}</h1></div><div class="card patient-card">
     <p>Tugʻilgan sana: ${esc(record.dob)} (yoshi: ${record.age})</p><p>Telefon: ${esc(record.phone)}</p><p>Email: ${esc(record.email)}</p></div>
     <h2>Tashriflar tarixi (yangilari birinchi)</h2>
-    ${record.visits.length ? `<table><thead><tr><th>Sana</th><th>Shifokor</th><th>Holat</th></tr></thead><tbody>${rows}</tbody></table>` : `<p id="no-visits">${MSG.NO_VISITS}</p>`}
+    ${record.visits.length ? `<div class="card table-card"><table><thead><tr><th>Sana</th><th>Shifokor</th><th>Holat</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="card empty"><p id="no-visits">${MSG.NO_VISITS}</p></div>`}
     ${record.hasMore ? '<p><button class="secondary" data-action="show-all">Barcha tashriflarni koʻrsatish</button></p>' : ''}`;
 }
 
 export function renderReportsPage({ date, role, defects }) {
   const canExport = canAccess(role, 'reports', defects);
-  return `<h1>Kunlik qabullar hisoboti</h1>
-    <div class="filters"><label>Sana<input id="report-date" type="date" value="${esc(date)}" /></label>
+  return `<div class="page-head"><h1>Kunlik qabullar hisoboti</h1></div>
+    <div class="card filter-bar"><label>Sana<input id="report-date" type="date" value="${esc(date)}" /></label>
     <label>Format<select id="report-format"><option value="csv">CSV</option><option value="pdf" disabled>PDF (Tez orada)</option></select></label>
     ${canExport ? '<button data-action="export">Eksport</button>' : ''}</div>`;
 }

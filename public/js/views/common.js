@@ -11,9 +11,12 @@ export function alertBox(message) {
 }
 
 export function renderPatientHeader({ patient, path }) {
-  const link = (href, label) => `<a href="${href}" class="${path === href ? 'active' : ''}">${label}</a>`;
-  return `<header class="site"><a class="brand" href="/doctors">ClinicBook</a>
-    <nav>${link('/doctors', 'Shifokorlar')}${link('/my-appointments', 'Mening qabullarim')}</nav>
-    ${patient ? `<span>${esc(patient.fullName)} <button class="secondary" data-action="patient-logout">Chiqish</button></span>` : `<a class="button" href="/login">Kirish</a>`}
+  const link = (href, label) => `<a href="${href}" class="nav-link ${path === href ? 'active' : ''}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`;
+  return `<header class="site">
+    <a class="brand" href="/doctors"><span class="brand-mark" aria-hidden="true">CB</span>ClinicBook</a>
+    <nav class="site-nav">${link('/doctors', 'Shifokorlar')}${link('/my-appointments', 'Mening qabullarim')}</nav>
+    ${patient
+      ? `<div class="user-box"><span class="user-name">${esc(patient.fullName)}</span><button class="secondary" data-action="patient-logout">Chiqish</button></div>`
+      : `<a class="button login-link" href="/login">Kirish</a>`}
   </header>`;
 }
